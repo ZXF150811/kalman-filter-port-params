@@ -49,6 +49,7 @@ wired from `Q_port` (Constant = 2500).
 | `evidence/simulink_evidence.txt` | Simulink-side evidence |
 | `evidence/profile_*.txt` | MATLAB profiler call trees for `model_query_params` / `model_read` |
 | `docs/root-cause-analysis.md` | Full analysis, root cause, impact, workarounds, fix recommendations |
+| `docs/skill-usage.md` | Verified walkthrough of the agent skill: prompt, MCP call, output |
 | `issues/BUG-001-*.md` | Standalone bug report for handoff |
 | `.dsh/skills/kalman-filter-port-params/` | Agent skill that runs the port-parameter check through MATLAB MCP |
 
@@ -82,7 +83,9 @@ The agent runs it through the MATLAB MCP server (`evaluate_matlab_code` with
 `project_path` set to the skill's `scripts/` folder, instead of `addpath`), so the
 workaround needs no change to SATK or to the MCP tools. DSH discovers the skill automatically when
 working in this repository; symlink the directory into `~/.dsh/skills` to make it
-available in other workspaces.
+available in other workspaces. See [docs/skill-usage.md](docs/skill-usage.md) for a
+verified end-to-end walkthrough: the prompt, the skill load, the MCP call and its
+output.
 
 ## Environment
 
