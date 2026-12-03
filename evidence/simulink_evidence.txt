@@ -1,0 +1,110 @@
+SATK Kalman Filter input-port parameter - Simulink-side evidence
+=============================================================
+
+Date           : 2026-12-03 23:02:28
+MATLAB version : 26.2.0.3386108 (R2026b)
+Computer       : MACA64
+
+Note: the Enabled/Visible state of a mask parameter is dialog state
+that Simulink materializes when the mask is initialized. Right after a
+plain load it can still show the mask-definition default, so both the
+fresh-load and post-compile states are recorded below.
+
+----------------------------------------------------------------
+1) kf_q_port_repro  (Kalman Filter, Q from input port)
+----------------------------------------------------------------
+get_param(KF, ...):
+  TimeInvariantQ       = "off"
+  Q                    = "0.05"
+  R                    = "1"
+  ModelSource          = "Individual A, B, C, D matrices"
+  Ts                   = "0.1"
+
+Mask state of Q:
+  fresh load : Q    Enabled="on" Visible="on" Value="0.05"
+  compiled   : Q    Enabled="off" Visible="on" Value="0.05"
+  (Time-invariant Q is "off", so Q is supplied by the Q input port.)
+
+Promoted input ports (direct children of the masked block):
+  kf_q_port_repro/KF/u                          port 1
+  kf_q_port_repro/KF/y                          port 2
+  kf_q_port_repro/KF/Q                          port 3
+
+Block port counts : [3 3 0 0 0 0 0 0 0 0]
+Q port (3, "Q") upstream source: kf_q_port_repro/Q_port
+  source Value          : "2500"
+  source SampleTime     : "0.1"
+
+Mask workspace values derived from the stored dialog Q:
+  Q      = 0.05
+  Q_I    = 0.05
+  nw     = 1
+
+----------------------------------------------------------------
+2) kf_model_port_repro  (Kalman Filter, A/B/C/D from input ports)
+----------------------------------------------------------------
+get_param(KF, ...):
+  ModelSource          = "Input port"
+  A                    = "0.5"
+  B                    = "2"
+  C                    = "0.7"
+  D                    = "0.1"
+  NumberOfStates       = "1"
+  Ts                   = "0.1"
+
+Mask state of A/B/C/D:
+  fresh load : A    Enabled="on" Visible="on" Value="0.5"
+  fresh load : B    Enabled="on" Visible="on" Value="2"
+  fresh load : C    Enabled="on" Visible="on" Value="0.7"
+  fresh load : D    Enabled="on" Visible="on" Value="0.1"
+  compiled   : A    Enabled="on" Visible="on" Value="0.5"
+  compiled   : B    Enabled="on" Visible="on" Value="2"
+  compiled   : C    Enabled="on" Visible="on" Value="0.7"
+  compiled   : D    Enabled="on" Visible="on" Value="0.1"
+  (Model source is "Input port"; the values above are not used. Note that
+   A/B/C/D stay Enabled even after compilation, because the dialog
+   hides them through the ModelSource dialog control rather than by
+   disabling each mask parameter.)
+
+Promoted input ports (direct children of the masked block):
+  kf_model_port_repro/KF/u                      port 1
+  kf_model_port_repro/KF/y                      port 2
+  kf_model_port_repro/KF/A                      port 3
+  kf_model_port_repro/KF/B                      port 4
+  kf_model_port_repro/KF/C                      port 5
+  kf_model_port_repro/KF/D                      port 6
+
+Effective values supplied through the A/B/C/D ports:
+  port 3 (A): A_port = "0.95"
+  port 4 (B): B_port = "1"
+  port 5 (C): C_port = "1"
+  port 6 (D): D_port = "0"
+
+----------------------------------------------------------------
+3) pid_external_param_repro  (PID Controller, P/I/D/N from input ports)
+----------------------------------------------------------------
+get_param(PID, ...):
+  ControllerParametersSource   = "external"
+  P                            = "1"
+  I                            = "1"
+  D                            = "0"
+  N                            = "100"
+
+Mask state of P/I/D/N:
+  fresh load : P    Enabled="on" Visible="on" Value="1"
+  fresh load : I    Enabled="on" Visible="on" Value="1"
+  fresh load : D    Enabled="on" Visible="on" Value="0"
+  fresh load : N    Enabled="on" Visible="on" Value="100"
+  compiled   : P    Enabled="off" Visible="off" Value="1"
+  compiled   : I    Enabled="off" Visible="off" Value="1"
+  compiled   : D    Enabled="off" Visible="off" Value="0"
+  compiled   : N    Enabled="off" Visible="off" Value="100"
+
+Promoted input ports (direct children of the masked block):
+  pid_external_param_repro/PID/u                port 1
+  pid_external_param_repro/PID/P                port 2
+  pid_external_param_repro/PID/I                port 3
+  pid_external_param_repro/PID/D                port 4
+  pid_external_param_repro/PID/N                port 5
+  (Effective P/I/D/N come from these ports; the dialog values are stale.)
+

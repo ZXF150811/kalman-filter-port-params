@@ -1,0 +1,282 @@
+SATK MCP evidence - Kalman Filter input-port parameter report
+==============================================================
+
+Date recorded : 2026-12-03
+MCP server    : matlab (extension simulink-agentic-toolkit)
+SATK toolkit  : 2026.09.d
+SATK tools    : 1.0.28
+MATLAB        : 26.2.0.3386108 (R2026b), maca64
+Simulink      : 26.2 (R2026b)
+model_read    : ~/.matlab/agentic-toolkits/simulink/tools/model_read/model_read.p
+model_query_params : ~/.matlab/agentic-toolkits/simulink/tools/model_query_params/model_query_params.p
+
+All values below are verbatim results returned by the SATK MCP tools; indentation
+was normalized for readability.
+
+
+========================================================================
+CALL 1 - model_read on models/kf_q_port_repro.slx
+         params: model=<abs path>, scope=root, depth=0
+========================================================================
+status: ok
+model: kf_q_port_repro
+scope: root
+token_estimate: 260
+blocks: 
+  interface: 
+    Outport: 
+      - id: blk_5 #y1
+        Name: xhat
+      - id: blk_6 #y2
+        Name: yhat
+      - id: blk_7 #y3
+        Name: Z
+  algorithm: 
+    - id: blk_1
+      Name: KF
+      BlockType: KalmanFilter
+      derived_info: 
+        expression: "[y1, y2, y3] = KalmanFilter(u1, u2, u3) where u1=blk_2.y1, u2=blk_3.y1, u3=blk_4.y1"
+      ReferenceBlock: ctrlSharedLib/Kalman Filter
+    - id: blk_4
+      Name: Q_port
+      BlockType: Constant
+      derived_info: 
+        expression: y1 = Value where Value=2500
+    - id: blk_2
+      Name: u
+      BlockType: Constant
+      derived_info: 
+        expression: y1 = Value where Value=0.3
+    - id: blk_3
+      Name: y
+      BlockType: Sin
+      derived_info: 
+        expression: y1 = Sin()
+connections: 
+  - id: "blk_1.y3 -> blk_7.u1"
+  - id: "blk_1.y2 -> blk_6.u1"
+  - id: "blk_1.y1 -> blk_5.u1"
+  - id: "blk_4.y1 -> blk_1.u3"
+  - id: "blk_3.y1 -> blk_1.u2"
+  - id: "blk_2.y1 -> blk_1.u1"
+block_type_descriptions: 
+  Sin: Generate a sine wave signal as a function of simulation time (a source with no input)
+
+Note: the Kalman Filter expression lists three inputs but no Q value at all;
+model_read does not surface Kalman Filter mask parameters.
+
+
+========================================================================
+CALL 2 - model_query_params on models/kf_q_port_repro.slx
+         params: targets=["blk_1"], params=[Q,TimeInvariantQ,R,ModelSource,
+                 InitialEstimateSource], compile=false
+========================================================================
+status: ok
+model: kf_q_port_repro
+results: 
+  blk_1: 
+    InitialEstimateSource: "Dialog"
+    ModelSource: "Individual A, B, C, D matrices"
+    Q: "0.05"
+    R: "1"
+    TimeInvariantQ: "off"
+
+Note: effective Q is the value on the Q input port, 2500 (see model_read
+CALL 1: Q_port = Constant 2500 wired to blk_1.u3). The tool reports the
+stored dialog value 0.05 and there is no indication that Q is port-driven.
+
+
+========================================================================
+CALL 3 - model_query_params on models/kf_q_port_repro.slx
+         params: targets=["blk_1"], params=[Q,TimeInvariantQ], compile=true
+========================================================================
+status: ok
+model: kf_q_port_repro
+results: 
+  blk_1: 
+    Q: "0.05"
+    TimeInvariantQ: "off"
+
+Note: compiling the model does not change the returned value. The issue is
+not a "model not compiled" artifact.
+
+
+========================================================================
+CALL 4 - model_read on models/kf_model_port_repro.slx
+         params: model=<abs path>, scope=root, depth=0
+========================================================================
+status: ok
+model: kf_model_port_repro
+scope: root
+token_estimate: 354
+blocks: 
+  interface: 
+    Outport: 
+      - id: blk_8 #y1
+        Name: xhat
+  algorithm: 
+    - id: blk_4
+      Name: A_port
+      BlockType: Constant
+      derived_info: 
+        expression: y1 = Value where Value=0.95
+    - id: blk_5
+      Name: B_port
+      BlockType: Constant
+      derived_info: 
+        expression: y1 = Value where Value=1
+    - id: blk_6
+      Name: C_port
+      BlockType: Constant
+      derived_info: 
+        expression: y1 = Value where Value=1
+    - id: blk_7
+      Name: D_port
+      BlockType: Constant
+      derived_info: 
+        expression: y1 = Value where Value=0
+    - id: blk_1
+      Name: KF
+      BlockType: KalmanFilter
+      derived_info: 
+        expression: "y1 = KalmanFilter(u1, u2, u3, u4, u5, u6) where u1=blk_2.y1, u2=blk_3.y1, u3=blk_4.y1, u4=blk_5.y1, u5=blk_6.y1, u6=blk_7.y1"
+      ReferenceBlock: ctrlSharedLib/Kalman Filter
+    - id: blk_2
+      Name: u
+      BlockType: Constant
+      derived_info: 
+        expression: y1 = Value where Value=0.3
+    - id: blk_3
+      Name: y
+      BlockType: Sin
+      derived_info: 
+        expression: y1 = Sin()
+connections: 
+  - id: "blk_1.y1 -> blk_8.u1"
+  - id: "blk_7.y1 -> blk_1.u6"
+  - id: "blk_6.y1 -> blk_1.u5"
+  - id: "blk_5.y1 -> blk_1.u4"
+  - id: "blk_4.y1 -> blk_1.u3"
+  - id: "blk_3.y1 -> blk_1.u2"
+  - id: "blk_2.y1 -> blk_1.u1"
+block_type_descriptions: 
+  Sin: Generate a sine wave signal as a function of simulation time (a source with no input)
+
+
+========================================================================
+CALL 5 - model_query_params on models/kf_model_port_repro.slx
+         params: targets=["blk_1"],
+                 params=[ModelSource,A,B,C,D,NumberOfStates,Ts], compile=false
+========================================================================
+status: ok
+model: kf_model_port_repro
+results: 
+  blk_1: 
+    A: "0.5"
+    B: "2"
+    C: "0.7"
+    D: "0.1"
+    ModelSource: "Input port"
+    NumberOfStates: "1"
+    Ts: "0.1"
+
+Note: Model source is "Input port" and the effective A/B/C/D are the values
+on ports u3..u6 (0.95, 1, 1, 0 per CALL 4). The tool reports the stored
+dialog values 0.5/2/0.7/0.1 and does not indicate they are unused.
+
+
+========================================================================
+CALL 6 - model_read on models/pid_external_param_repro.slx
+         params: model=<abs path>, scope=root, depth=0
+========================================================================
+status: ok
+model: pid_external_param_repro
+scope: root
+token_estimate: 314
+blocks: 
+  interface: 
+    Outport: 
+      - id: blk_7 #y1
+        Name: y
+  algorithm: 
+    - id: blk_5
+      Name: D_port
+      BlockType: Constant
+      derived_info: 
+        expression: y1 = Value where Value=0
+    - id: blk_4
+      Name: I_port
+      BlockType: Constant
+      derived_info: 
+        expression: y1 = Value where Value=3
+    - id: blk_6
+      Name: N_port
+      BlockType: Constant
+      derived_info: 
+        expression: y1 = Value where Value=100
+    - id: blk_1
+      Name: PID
+      BlockType: PIDController
+      derived_info: 
+        expression: "y1 = P * u1 + I * ∫u1 dt + D * du1/dt where u1=blk_2.y1, u2=blk_3.y1, u3=blk_4.y1, u4=blk_5.y1, u5=blk_6.y1, D=0, I=1, P=1"
+      ReferenceBlock: slpidlib/PID Controller
+    - id: blk_3
+      Name: P_port
+      BlockType: Constant
+      derived_info: 
+        expression: y1 = Value where Value=7
+    - id: blk_2
+      Name: u
+      BlockType: Sin
+      derived_info: 
+        expression: y1 = Sin()
+connections: 
+  - id: "blk_1.y1 -> blk_7.u1"
+  - id: "blk_6.y1 -> blk_1.u5"
+  - id: "blk_5.y1 -> blk_1.u4"
+  - id: "blk_4.y1 -> blk_1.u3"
+  - id: "blk_3.y1 -> blk_1.u2"
+  - id: "blk_2.y1 -> blk_1.u1"
+block_type_descriptions: 
+  Sin: Generate a sine wave signal as a function of simulation time (a source with no input)
+
+Note: P_port on u2 is 7 and I_port on u3 is 3, but the expression reports
+D=0, I=1, P=1 - the stored dialog values. This shows the defect is not
+specific to the Kalman Filter block: model_read itself emits stale dialog
+values for a mask parameter that is supplied by an input port.
+
+
+========================================================================
+CALL 7 - model_query_params on models/pid_external_param_repro.slx
+         params: targets=["blk_1"],
+                 params=[P,I,D,N,ControllerParametersSource], compile=false
+========================================================================
+status: ok
+model: pid_external_param_repro
+results: 
+  blk_1: 
+    ControllerParametersSource: "external"
+    D: "0"
+    I: "1"
+    N: "100"
+    P: "1"
+
+Note: same behavior in model_query_params; the tool reports the stored
+dialog gain values while the effective gains are the port values 7/3/0/100.
+
+
+========================================================================
+SUMMARY
+========================================================================
+* Kalman Filter Q: model_query_params returns the stored dialog value 0.05,
+  while the effective value is the Q input-port value 2500. compile=true
+  does not change the result.
+* Kalman Filter A/B/C/D: model_query_params returns the stored dialog values
+  while Model source is "Input port" and the effective values are the port
+  constants.
+* PID Controller external parameters: both model_read and model_query_params
+  return stored dialog values instead of the port-driven values.
+* model_read does not show any Kalman Filter mask parameters (so for the KF
+  case the observable symptom is in model_query_params), but it does show
+  stale values for blocks whose expression includes parameters (PID).

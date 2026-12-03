@@ -1,0 +1,41 @@
+SATK Kalman Filter input-port parameter reproduction
+=====================================================
+
+Date              : 2026-12-03 23:02:02
+MATLAB version    : 26.2.0.3386108 (R2026b)
+Model             : models/kf_q_port_repro.slx
+Block             : KF (ctrlSharedLib/Kalman Filter)
+
+Configuration under test
+  Time domain          : Discrete-Time (Ts = 0.1 s)
+  Model source         : Individual A, B, C, D matrices
+  A/B/C/D              : 0.95 / 1 / 1 / 0
+  P0                   : 10
+  R                    : 1
+  Time-invariant Q     : off  -> Q supplied by input port
+  Stored dialog Q      : 0.05
+  Q input-port source  : Constant = 2500
+
+Runs
+  R1: dialog Q = 0.05, port Q = 2500
+  R2: dialog Q = 2500, port Q = 2500
+  R3: dialog Q = 0.05, port Q = 0.05
+
+Comparison (max absolute difference over the whole run)
+  signal        |R1-R2| (dialog)   |R1-R3| (port)
+  ------------  -----------------  ---------------
+  xhat                          0          1.59562
+  yhat                          0          1.59562
+  Z                             0          0.83216
+
+Interpretation
+  R1 and R2 are numerically identical: changing the disabled dialog Q
+  from 0.05 to 2500 has no effect on the simulation.
+  R1 and R3 differ: changing the Q input-port value from 2500 to 0.05
+  changes the estimated state and covariance.
+  => The effective process-noise covariance is the input-port value
+     (2500 in R1), not the stored dialog value (0.05).
+
+Final values of the Z (state estimation error covariance) output
+  R1 (port Q = 2500): 0.9996
+  R3 (port Q =    0.05): 0.16744
