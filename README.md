@@ -50,6 +50,7 @@ wired from `Q_port` (Constant = 2500).
 | `evidence/profile_*.txt` | MATLAB profiler call trees for `model_query_params` / `model_read` |
 | `docs/root-cause-analysis.md` | Full analysis, root cause, impact, workarounds, fix recommendations |
 | `issues/BUG-001-*.md` | Standalone bug report for handoff |
+| `.dsh/skills/kalman-filter-port-params/` | Agent skill that runs the port-parameter check through MATLAB MCP |
 
 ## Decisive simulation result
 
@@ -62,6 +63,26 @@ wired from `Q_port` (Constant = 2500).
 - R1 == R2: changing the disabled dialog value has **no** effect.
 - R1 != R3: changing the input-port value does have an effect.
 - Therefore the effective Q is the port value (2500), not the dialog value (0.05).
+
+## Agent skill
+
+`.dsh/skills/kalman-filter-port-params/` is a DeepSeek Harness project skill. It
+tells an agent to check whether a Kalman Filter or PID Controller parameter is
+supplied by an input port before trusting `model_query_params`, and it ships the
+MATLAB function that does the check:
+
+```matlab
+addpath('.dsh/skills/kalman-filter-port-params/scripts')
+check_port_sourced_params('models/kf_q_port_repro.slx')
+% Q  dialog "0.05" is inert [TimeInvariantQ=off]
+%    input port 3 <- kf_q_port_repro/Q_port (Constant, Value="2500")
+```
+
+The agent runs it through the MATLAB MCP server (`evaluate_matlab_code` with
+`project_path` set to the skill's `scripts/` folder, instead of `addpath`), so the
+workaround needs no change to SATK or to the MCP tools. DSH discovers the skill automatically when
+working in this repository; symlink the directory into `~/.dsh/skills` to make it
+available in other workspaces.
 
 ## Environment
 
